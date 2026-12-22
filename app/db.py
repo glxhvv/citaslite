@@ -6,9 +6,8 @@ DATABASE_URL = "sqlite:///./citas.db"
 engine = create_engine(DATABASE_URL)
 
 def create_table():
-    SQLModel.metadata.drop_all(engine)
     SQLModel.metadata.create_all(engine)
-
+    print("tablascreadas")
 def get_session():
     with Session(engine) as session:
         yield session
