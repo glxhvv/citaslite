@@ -1,6 +1,6 @@
-from sqlmodel import SQLModel, Field
+from sqlmodel import SQLModel, Field 
 from sqlalchemy import CheckConstraint
-
+#services classes
 class ServiceBase(SQLModel):
     name : str = Field(min_length=2, max_length=50)
     duration_min : int = Field(ge=10, le=240)
@@ -18,11 +18,25 @@ class ServiceCreate(ServiceBase):
 class ServicePublic(ServiceBase):
     id: int 
 
-class Customer(SQLModel, table=True):
+#customer classes
+class CustomerBase(SQLModel):
+    name : str = Field(min_length=2, max_length=80)
+    phone: str = Field(min_length=10, max_length=12,
+                       schema_extra={"pattern": r"^[\d+]{10,12}$"}) 
+
+
+class Customer(CustomerBase, table=True):
+    __table_args__ = (
+        CheckConstraint("LENGTH(name) BETWEEN 2 AND 80", name="check_username")
+        ,CheckConstraint("LENGTH(phone) BETWEEN 10 AND 12", name="phone_digits"))
     id : int | None = Field(default= None, primary_key= True)
-    name : str 
-    phone: str 
     telegram_chat_id: str | None = None
     consent_reminders: int = Field(default=0)
     consent_at : str | None= None
 
+    
+class CreateCustomer(CustomerBase):
+    pass
+
+class CustomerPublic(CustomerBase):
+    id: int
