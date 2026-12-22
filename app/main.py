@@ -2,12 +2,18 @@ from fastapi import Depends, FastAPI, HTTPException
 from app.db import create_table, SessionDep
 from app.models import Service, ServiceCreate, ServicePublic
 from sqlmodel import select, update
+from contextlib import asynccontextmanager
 
-app = FastAPI(dependencies=[Depends(create_table, scope="lifespan")])
+@asynccontextmanager
+async def lifespan(app : FastAPI):
+    create_table() 
+    yield 
+
+app = FastAPI(lifespan=lifespan)
 
 @app.get("/health")
 async def salud():
-    return{"Message": "Server ok"}
+    return{"MS": "elpepeteseshpotaxioesotilin"}
 
 @app.post("/services", status_code=201, response_model=ServicePublic)
 def create_service(services: ServiceCreate, session: SessionDep) -> ServiceCreate:

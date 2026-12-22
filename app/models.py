@@ -2,24 +2,21 @@ from sqlmodel import SQLModel, Field
 from sqlalchemy import CheckConstraint
 
 class ServiceBase(SQLModel):
-    name : str = Field() 
+    name : str = Field(min_length=2, max_length=50)
     duration_min : int = Field(ge=10, le=240)
     active : int =Field(default=1) 
 
 class Service(ServiceBase, table=True):
     __table_args__ = (
-        CheckConstraint("duration_min BETWEEN 10 AND 240", name = "check_duration_range"),
-    )
+        CheckConstraint("duration_min BETWEEN 10 AND 240", name = "check_duration_range")
+        , CheckConstraint("LENGTH(name) BETWEEN 2 AND 50", name= "check_name"))
     id : int | None = Field(default= None,primary_key= True)
-    name : str = Field() 
-    duration_min : int = Field(ge=10, le=240)
-    active : int =Field(default=1)
-
+    
 class ServiceCreate(ServiceBase):
     pass
 
-class ServicePublic(ServiceCreate):
-    id: int = Field(primary_key= True)
+class ServicePublic(ServiceBase):
+    id: int 
 
 class Customer(SQLModel, table=True):
     id : int | None = Field(default= None, primary_key= True)
