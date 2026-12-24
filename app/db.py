@@ -1,5 +1,5 @@
-from fastapi import Depends, FastAPI, HTTPException
-from sqlmodel import Field, Session, SQLModel, create_engine, select
+from fastapi import Depends
+from sqlmodel import Session, SQLModel, create_engine
 from typing import Annotated
 from pathlib import Path
 
