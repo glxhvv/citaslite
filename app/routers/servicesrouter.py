@@ -1,0 +1,49 @@
+from fastapi import APIRouter, HTTPException
+from app.models import ServiceCreate, ServicePublic, Service
+from app.db import SessionDep
+from sqlmodel import select
+
+servicerouter = APIRouter(prefix="/services", tags=["services"])
+
+#endpoints for services :33
+@servicerouter.post("/", status_code=201, response_model=ServicePublic)
+def create_service(services: ServiceCreate, session: SessionDep) -> ServiceCreate:
+    db_service = Service.model_validate(services)
+    session.add(db_service)
+    session.commit()
+    session.refresh(db_service)
+    return db_service
+
+@servicerouter.get("/", response_model=list[ServicePublic])
+def read_service(session: SessionDep):
+    services = session.exec(select(Service)).all()
+    return services
+
+@servicerouter.get("/{service_id}", response_model= ServicePublic)
+def read_esp_service_data(service_id: int, session : SessionDep):
+    service = session.get(Service, service_id)
+    if not service:
+        raise HTTPException(status_code=404, detail= "Service not found")
+    return service
+
+@servicerouter.put("/{service_id}", response_model=ServicePublic)
+def replace_service(new_data : ServiceCreate, service_id: int, session: SessionDep) :
+    service = session.get(Service, service_id)
+    if not service:
+        raise HTTPException(status_code=404, detail= "Service not found")
+    service_data = new_data.model_dump()
+    service.sqlmodel_update(service_data)
+    session.add(service)
+    session.commit()
+    session.refresh(service)
+    return service
+
+
+@servicerouter.delete("/{service_id}")
+def delete_service(service_id: int, session: SessionDep):
+    service = session.get(Service, service_id) 
+    if not service:
+        raise HTTPException(status_code=404, detail="Service not found")
+    session.delete(service)
+    session.commit()
+    return {"ok": True}
