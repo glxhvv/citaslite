@@ -1,12 +1,21 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
+from app.db import create_table
+from app.models import (Service, ServiceCreate, ServicePublic,
+                        Customer, CreateCustomer, CustomerPublic)
+from contextlib import asynccontextmanager
+from app.routers.servicesrouter import servicerouter 
+from app.routers.customersrouter import customersrouter
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app : FastAPI):
+    create_table() 
+    yield 
 
-@app.get("/")
-async def salud():
-    return{"Message": "Server ok"}
+app = FastAPI(lifespan=lifespan)
 
+app.include_router(servicerouter)
+app.include_router(customersrouter)
 
-@app.get("/items/{item_id}")
-async def read_item(item_id: int):
-    return {"item_id": item_id}
+@app.get("/health")
+async def health_check():
+    return {"message": "POTAXIOESOTILIN"}

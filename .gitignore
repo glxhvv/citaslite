@@ -1,4 +1,6 @@
 # Byte-compiled / optimized / DLL files
+*.db
+citas.db
 __pycache__/
 *.py[codz]
 *$py.class
@@ -221,3 +223,5 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+.db
