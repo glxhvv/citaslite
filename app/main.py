@@ -21,4 +21,4 @@ app.include_router(customersrouter)
 @app.get("/health")
 async def health_check():
     return {"message": "POTAXIOESOTILIN"}
-    return {"message": "POTAXIOESOTILIN"}
+   
