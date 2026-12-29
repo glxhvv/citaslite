@@ -1,5 +1,8 @@
+from time import timezone
+import datetime as dt
 from sqlmodel import SQLModel, Field 
 from sqlalchemy import CheckConstraint
+import secrets
 #services classes
 class ServiceBase(SQLModel):
     name : str = Field(min_length=2, max_length=50)
@@ -39,4 +42,44 @@ class CreateCustomer(CustomerBase):
     pass
 
 class CustomerPublic(CustomerBase):
+    id: int
+
+
+
+#Bussiness classes
+class BusinessBase(SQLModel):
+    weekday: int = Field(ge=0, le=6)
+    open_time: str = Field(min_length=2, max_length=5)
+    close_time: str = Field(min_length=2, max_length=5)
+
+class Business(BusinessBase, table=True):
+    __table_args__ = (
+        CheckConstraint("weekday BETWEEN 0 AND 6", name = "check_weekday_range")
+        , CheckConstraint("open_time BETWEEN '00:00' AND '23:59'", name= "check_open_time")
+        , CheckConstraint("close_time BETWEEN '00:00' AND '23:59'", name= "check_close_time"))
+    id : int | None = Field(default= None,primary_key= True)
+
+class BusinessCreate(BusinessBase):
+    pass
+
+class BusinessPublic(BusinessBase):
+    id: int
+
+#Appointment classes
+class AppointmentBase(SQLModel):
+    customer_id: int
+    service_id: int
+    starts_at_utc: str 
+
+class Appointment(AppointmentBase, table=True):
+    id : int | None = Field(default= None,primary_key= True)
+    public_token : str = Field(default_factory=secrets.token_urlsafe, unique=True)
+    ends_at_utc : str = Field(default= None)
+    status : str = Field(default="scheduled")
+    created_at : str = Field(default_factory= lambda: dt.now(timezone.utc).isoformat())
+
+class AppointmentCreate(AppointmentBase):
+    pass
+
+class AppointmentPublic(AppointmentBase):
     id: int

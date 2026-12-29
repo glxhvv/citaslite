@@ -3,8 +3,8 @@ from app.db import create_table
 from app.models import (Service, ServiceCreate, ServicePublic,
                         Customer, CreateCustomer, CustomerPublic)
 from contextlib import asynccontextmanager
-from app.routers.servicesrouter import servicerouter 
-from app.routers.customersrouter import customersrouter
+from .routers.servicesrouter import servicerouter 
+from .routers.customersrouter import customersrouter
 
 @asynccontextmanager
 async def lifespan(app : FastAPI):
